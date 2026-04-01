@@ -61,38 +61,8 @@ int toRowEchelon(float** A, int m, int n)
 
 int solve(int n, float** A, float* X)
 {
-    float c, z;
-    int i, j, k, v;
-
-    for (i = 0; i < n - 1; i++)
-    {
-        v = i;
-        for (j = i + 1; j < n; j++)
-        {
-            if (fabs(A[j][i]) > fabs(A[v][i])) v = j;
-        }
-
-        if (fabs(A[v][i]) < EPS) return 0;
-
-        if (v != i)
-        {
-            for (j = i; j <= n; j++)
-            {
-                z = A[i][j];
-                A[i][j] = A[v][j];
-                A[v][j] = z;
-            }
-        }
-
-        for (k = i + 1; k < n; k++)
-        {
-            c = A[k][i] / A[i][i];
-            for (j = i; j <= n; j++)
-            {
-                A[k][j] -= c * A[i][j];
-            }
-        }
-    }
+    float c;
+    int i, k;
 
     for (i = n - 1; i >= 0; i--)
     {
@@ -140,63 +110,41 @@ int main()
     }
     fin.close();
 
-    float** A_copy = new float* [m];
-    for (int i = 0; i < m; i++)
-    {
-        A_copy[i] = new float[n + 1];
-        for (int j = 0; j <= n; j++)
-        {
-            A_copy[i][j] = A[i][j];
-        }
-    }
-
     fout1 << "Исходная расширенная матрица:\n";
     for (int i = 0; i < m; i++)
     {
         for (int j = 0; j <= n; j++)
         {
-            fout1 << setw(10) << A_copy[i][j] << " ";
+            fout1 << setw(10) << A[i][j] << " ";
         }
         fout1 << "\n";
     }
 
-    int rank = toRowEchelon(A_copy, m, n);
+    int rank = toRowEchelon(A, m, n);
     
     fout1 << "\nСтупенчатый вид (прямой ход Гаусса-Жордана): \n";
     for (int i = 0; i < m; i++)
     {
         for (int j = 0; j <= n; j++)
         {
-            if (fabs(A_copy[i][j]) < EPS) fout1 << setw(10) << "0";
-            else fout1 << setw(10) << A_copy[i][j];
+            if (fabs(A[i][j]) < EPS) fout1 << setw(10) << "0";
+            else fout1 << setw(10) << A[i][j];
             fout1 << " ";
         }
         fout1 << "\n";
     }
     fout1 << "\nРанг матрицы = " << rank << endl;
 
-    for (int i = 0; i < m; i++) delete[] A_copy[i];
-    delete[] A_copy;
-
     fout1.close();
 
     if (m == n)
     {
-        float** A_copy = new float* [n];
-        for (int i = 0; i < n; i++)
-        {
-            A_copy[i] = new float[n + 1];
-            for (int j = 0; j <= n; j++)
-            {
-                A_copy[i][j] = A[i][j];
-            }
-        }
 
         float* X = new float[n];
 
-        if (solve(n, A_copy, X))
+        if (rank == n && solve(n, A, X))
         {
-            fout2 << "Система имеет единственное решения:\n";
+            fout2 << "Система имеет единственное решение:\n";
             for (int i = 0; i < n; i++)
             {
                 fout2 << "x" << i + 1 << " = " << fixed << setprecision(6) << X[i] << "\n";
@@ -207,8 +155,6 @@ int main()
             fout2 << "Система не имеет единственного решение\n";
         }
         delete[] X;
-        for (int i = 0; i < n; i++) delete[] A_copy[i];
-        delete[] A_copy;
     }
 
     else
